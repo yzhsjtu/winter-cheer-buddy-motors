@@ -251,8 +251,23 @@ BOUNCE = Move(
     ),
 )
 
+# --- Reset to Center -------------------------------------------------------------
+
+RESET_ID = "reset"
+RESET = Move(
+    id=RESET_ID,
+    label="Reset to Center",
+    emoji="🎯",
+    doing="gliding back to center",
+    in_surprise_bag=False,  # a helper button, not a trick
+    motors=("head", "antennas", "body"),
+    # One slow, smooth step from wherever the robot is to neutral, so even a
+    # move interrupted halfway (body turned, head tilted) comes home gently.
+    keyframes=(_kf(1.4, method="minjerk"),),
+)
+
 ALL_MOVES: tuple[Move, ...] = (
-    WIGGLE, NOD, TILT, TURN_LEFT, TURN_RIGHT, DANCE, SHIVER, PEEK, HELLO, BOUNCE,
+    WIGGLE, NOD, TILT, TURN_LEFT, TURN_RIGHT, DANCE, SHIVER, PEEK, HELLO, BOUNCE, RESET,
 )
 MOVES: dict[str, Move] = {m.id: m for m in ALL_MOVES}
 

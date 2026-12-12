@@ -12,6 +12,7 @@ import time
 import unittest
 from unittest import mock
 
+import numpy as np
 from fastapi.testclient import TestClient
 
 from winter_cheer_buddy import main as app_main
@@ -55,7 +56,15 @@ class MoveSafetyTests(unittest.TestCase):
 
     def test_buttons_match_page(self) -> None:
         on_buttons = {m.id for m in ALL_MOVES if m.on_button}
-        self.assertEqual(on_buttons, {"wiggle", "nod", "tilt", "turn_left", "turn_right", "dance"})
+        self.assertEqual(
+            on_buttons, {"wiggle", "nod", "tilt", "turn_left", "turn_right", "dance", "reset"}
+        )
+
+    def test_reset_is_one_smooth_step_to_center_and_not_a_surprise(self) -> None:
+        reset = MOVES["reset"]
+        self.assertEqual(len(reset.keyframes), 1)
+        self.assertGreaterEqual(reset.keyframes[0].duration, 1.0)  # smooth, not a snap
+        self.assertNotIn("reset", SURPRISE_IDS)
 
 
 class SurpriseBagTests(unittest.TestCase):
@@ -81,6 +90,14 @@ class SurpriseBagTests(unittest.TestCase):
     def test_needs_two_moves(self) -> None:
         with self.assertRaises(ValueError):
             SurpriseBag(["only"])
+
+
+SLOW_CALLS: list[dict] = []
+
+
+def slow_goto(self, **kw) -> None:  # noqa: ANN001, ANN003
+    SLOW_CALLS.append(kw)
+    time.sleep(0.05)
 
 
 class FakeReachy:
@@ -163,6 +180,66 @@ class ApiTests(unittest.TestCase):
         for a, b in zip(played, played[1:]):
             self.assertNotEqual(a, b)
         self.assertEqual(set(played[: len(SURPRISE_IDS)]), set(SURPRISE_IDS))
+
+    def _wait_until(self, cond, timeout: float = 5.0) -> dict:  # noqa: ANN001
+        end = time.time() + timeout
+        while time.time() < end:
+            s = self.client.get("/api/status").json()
+            if cond(s):
+                return s
+            time.sleep(0.005)
+        self.fail("condition never met")
+
+    def test_move_counter_counts_finished_moves_only(self) -> None:
+        for i, move in enumerate(["nod", "wiggle"], start=1):
+            self.client.post(f"/api/move/{move}")
+            self.assertEqual(self._wait_for("ready")["moves_done"], i)
+        self.client.post("/api/surprise")
+        self.assertEqual(self._wait_for("ready")["moves_done"], 3)
+        # Reset is a helper, not a trick: the counter stays the same.
+        self.client.post("/api/move/reset")
+        self.assertEqual(self._wait_for("ready")["moves_done"], 3)
+
+    def test_reset_when_idle_goes_to_center(self) -> None:
+        before = len(self.robot.calls)
+        r = self.client.post("/api/move/reset").json()
+        self.assertTrue(r["accepted"])
+        self.assertEqual(r["status"]["move"], "reset")
+        s = self._wait_for("ready")
+        self.assertIn("centered", s["message"])
+        calls = self.robot.calls[before:]
+        self.assertEqual(len(calls), 1)
+        call = calls[0]
+        self.assertTrue((call["head"] == np.eye(4)).all())
+        self.assertEqual(list(call["antennas"]), [0.0, 0.0])
+        self.assertEqual(call["body_yaw"], 0.0)
+        self.assertGreaterEqual(call["duration"], 1.0)
+
+    def test_reset_interrupts_a_move(self) -> None:
+        with mock.patch.object(FakeReachy, "goto_target", slow_goto):
+            self.client.post("/api/move/dance")
+            self._wait_until(lambda s: s["step"] >= 2)
+            r = self.client.post("/api/move/reset")
+            self.assertEqual(r.status_code, 200, r.text)
+            self.assertEqual(r.json()["status"]["move"], "reset")
+            # Other buttons stay locked, and a second reset is refused.
+            self.assertEqual(self.client.post("/api/move/nod").status_code, 409)
+            self.assertEqual(self.client.post("/api/move/reset").status_code, 409)
+            # The status never jumps back to the dance or to "ready" early.
+            seen = set()
+            end = time.time() + 10
+            while time.time() < end:
+                st = self.client.get("/api/status").json()
+                if st["state"] == "ready":
+                    break
+                seen.add(st["move"])
+                time.sleep(0.005)
+            self.assertEqual(seen, {"reset"})
+        self.assertIn("centered", st["message"])
+        self.assertEqual(st["moves_done"], 0)  # the interrupted dance isn't counted
+        dance_steps = len(MOVES["dance"].keyframes)
+        self.assertLess(len(SLOW_CALLS), dance_steps)  # it stopped early
+        self.assertEqual(SLOW_CALLS[-1]["body_yaw"], 0.0)  # last command: center
 
     def test_robot_error_recovers(self) -> None:
         def boom(self, **kw):  # noqa: ANN001, ANN003

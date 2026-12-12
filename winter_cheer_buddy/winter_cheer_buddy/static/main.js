@@ -6,7 +6,8 @@ const statusEl = document.getElementById("status");
 const statusEmoji = document.getElementById("status-emoji");
 const statusText = document.getElementById("status-text");
 const progressEl = document.getElementById("progress");
-const countEl = document.getElementById("count");
+const counterEl = document.getElementById("counter");
+const counterNum = document.getElementById("counter-num");
 const surpriseHint = document.getElementById("surprise-hint");
 const buttons = Array.from(document.querySelectorAll(".move-btn"));
 
@@ -35,9 +36,12 @@ function render(status) {
     });
 
     // Only one move at a time: lock every button while one is playing.
+    // Reset to Center stays available mid-move (it stops the move), but not
+    // while a reset is already running.
     const canPlay = state === "ready";
+    const canReset = canPlay || (state === "moving" && status.move !== "reset");
     for (const btn of buttons) {
-        btn.disabled = !canPlay;
+        btn.disabled = btn.dataset.move === "reset" ? !canReset : !canPlay;
         const isPlaying =
             state === "moving" &&
             (status.surprise ? btn.dataset.move === "surprise" : btn.dataset.move === status.move);
@@ -45,8 +49,18 @@ function render(status) {
         btn.setAttribute("aria-pressed", String(isPlaying));
     }
 
+    // Move Counter badge: pops when the number goes up.
     const n = status.moves_done || 0;
-    countEl.textContent = `${n} ${n === 1 ? "move" : "moves"} so far`;
+    const shown = Number(counterNum.textContent) || 0;
+    if (n !== shown) {
+        counterNum.textContent = String(n);
+        counterEl.setAttribute("aria-label", `Reachy Mini has done ${n} ${n === 1 ? "move" : "moves"}`);
+        if (n > shown) {
+            counterEl.classList.remove("bump");
+            void counterEl.offsetWidth; // restart the CSS animation
+            counterEl.classList.add("bump");
+        }
+    }
 
     if (typeof status.surprise_left === "number") {
         surpriseHint.textContent =

@@ -179,6 +179,50 @@ h1 {
     transform: scale(1.15);
 }
 
+/* --- Move Counter badge --- */
+
+.counter-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 8px 6px 16px;
+    border-radius: 999px;
+    background: linear-gradient(160deg, #fff7d1, #ffe08a);
+    border: 3px solid #ffffff;
+    box-shadow: var(--shadow);
+    font-weight: 800;
+}
+
+.counter-icon {
+    font-size: 1.5rem;
+}
+
+.counter-label {
+    font-size: 1.05rem;
+}
+
+.counter-num {
+    min-width: 44px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #17325c;
+    color: #ffffff;
+    font-size: 1.3rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.counter.bump {
+    animation: bump 0.5s ease-out;
+}
+
 /* --- Buttons --- */
 
 .buttons {
@@ -282,6 +326,24 @@ h1 {
 .c-sky { background: linear-gradient(160deg, #e6efff, #bcd2ff); }
 .c-berry { background: linear-gradient(160deg, #ffe6ef, #ffbfd5); }
 .c-gold { background: linear-gradient(160deg, #fff7d1, #ffd977); }
+.c-snow { background: linear-gradient(160deg, #ffffff, #e4ecf7); }
+
+.wide {
+    grid-column: 1 / -1;
+    min-height: 88px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.wide .emoji {
+    font-size: 2.2rem;
+}
+
+.wide .hint {
+    flex-basis: 100%;
+    text-align: center;
+}
 
 /* --- Footer --- */
 
@@ -311,6 +373,12 @@ h1 {
     0%, 100% { transform: rotate(0deg); }
     25% { transform: rotate(-12deg); }
     75% { transform: rotate(12deg); }
+}
+
+@keyframes bump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18); }
+    100% { transform: scale(1); }
 }
 
 @keyframes glow {

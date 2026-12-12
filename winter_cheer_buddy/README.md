@@ -25,6 +25,7 @@ both antennas and the body rotation.
 | ⬅️ Turn Left / ➡️ Turn Right | Body rotates (head follows), then returns to centre |
 | 💃 Winter Dance | ~9 s dance mixing body sways, head bobs, tilts and antenna wiggles |
 | 🎁 Surprise Me! | A random move, including 4 surprise-only moves (🥶 Shiver, 🔭 Snowflake Peek, 👋 Happy Hello, ⛄ Snowball Bounce) |
+| 🎯 Reset to Center | Smoothly glides head, antennas and body back to center (1.4 s). Works any time: pressed mid-move, it stops that move at its next step and then centers. |
 
 **Surprise Me never repeats.** It works like drawing names from a hat. All 10 moves come out
 once before the hat is refilled, and it never plays the move that just played, even if that
@@ -32,7 +33,9 @@ move came from a regular button.
 
 The page also has gentle falling snowflakes (they stay still if the device asks for reduced
 motion). A **Live Status badge** shows what Reachy Mini is doing right now, with a progress dot
-for each step of the move.
+for each step of the move. A 🏆 **Move Counter** badge shows how many moves Reachy Mini has
+finished. It counts each completed trick, including surprises. Resets and moves stopped by a
+reset don't count.
 
 ## Run it with the simulator
 
@@ -71,7 +74,8 @@ browser (static/)  ──POST /api/move/<id>, /api/surprise──▶  FastAPI (p
   safety limits, and the no-repeat `SurpriseBag`. Tweak moves here.
 - `winter_cheer_buddy/main.py`: the `ReachyMiniApp`. Only the `run()` loop talks to the robot,
   one move at a time. A second tap while a move plays is refused (HTTP 409), so moves never
-  overlap.
+  overlap. The only exception is Reset to Center: it sets a flag that stops the playing move at
+  its next keyframe (each keyframe is ≤ 1.4 s), and then the reset runs.
 - `winter_cheer_buddy/static/`: the kid-friendly page (HTML, CSS, JS, snowflake canvas).
 
 ### Safety
@@ -93,5 +97,5 @@ When the body turns, the head turns with it. Every move ends at the neutral pose
 ```
 
 The tests cover move safety limits, every motor being used, no-repeat surprises, the web API,
-double-tap refusal and recovery from a robot error. They use a fake robot, so no simulator is
-needed.
+double-tap refusal, Reset to Center (when idle and mid-move), the move counter and recovery
+from a robot error. They use a fake robot, so no simulator is needed.

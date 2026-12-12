@@ -26,6 +26,13 @@
                 <span id="status-text" class="status-text">Connecting to Reachy Mini…</span>
             </div>
             <div id="progress" class="progress" aria-hidden="true"></div>
+            <div class="counter-row">
+                <div id="counter" class="counter" role="status" aria-live="polite" aria-atomic="true">
+                    <span class="counter-icon" aria-hidden="true">🏆</span>
+                    <span class="counter-label">Moves done</span>
+                    <span id="counter-num" class="counter-num">0</span>
+                </div>
+            </div>
         </section>
 
         <section class="buttons" aria-label="Moves">
@@ -58,11 +65,14 @@
                 <span class="label">Surprise Me!</span>
                 <span class="hint" id="surprise-hint">A new surprise every time</span>
             </button>
+            <button class="move-btn c-snow wide" id="reset-btn" data-move="reset">
+                <span class="emoji" aria-hidden="true">🎯</span>
+                <span class="label">Reset to Center</span>
+                <span class="hint">Works any time, even mid-dance</span>
+            </button>
         </section>
 
         <footer class="footer">
-            <span id="count">0 moves so far</span>
-            <span aria-hidden="true">·</span>
             <span>❄️ Stay warm! ❄️</span>
         </footer>
     </main>
