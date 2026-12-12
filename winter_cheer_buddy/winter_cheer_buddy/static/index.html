@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#cfe8ff">
+    <title>Winter Cheer Buddy</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <canvas id="snow" aria-hidden="true"></canvas>
+
+    <main class="app">
+        <header class="hero">
+            <div class="hero-badge" aria-hidden="true">⛄</div>
+            <h1>Winter Cheer Buddy</h1>
+            <p class="tagline">Press a big button and Reachy Mini will move!</p>
+        </header>
+
+        <section class="status-wrap" aria-label="Live status">
+            <div id="status" class="status status--starting" role="status" aria-live="polite">
+                <span class="status-live"><span class="dot"></span>LIVE</span>
+                <span id="status-emoji" class="status-emoji" aria-hidden="true">⏳</span>
+                <span id="status-text" class="status-text">Connecting to Reachy Mini…</span>
+            </div>
+            <div id="progress" class="progress" aria-hidden="true"></div>
+        </section>
+
+        <section class="buttons" aria-label="Moves">
+            <button class="move-btn c-ice" data-move="wiggle">
+                <span class="emoji" aria-hidden="true">📡</span>
+                <span class="label">Wiggle Antennas</span>
+            </button>
+            <button class="move-btn c-mint" data-move="nod">
+                <span class="emoji" aria-hidden="true">🙂</span>
+                <span class="label">Nod Yes</span>
+            </button>
+            <button class="move-btn c-lilac" data-move="tilt">
+                <span class="emoji" aria-hidden="true">🤔</span>
+                <span class="label">Tilt Head</span>
+            </button>
+            <button class="move-btn c-sky" data-move="turn_left">
+                <span class="emoji" aria-hidden="true">⬅️</span>
+                <span class="label">Turn Left</span>
+            </button>
+            <button class="move-btn c-sky" data-move="turn_right">
+                <span class="emoji" aria-hidden="true">➡️</span>
+                <span class="label">Turn Right</span>
+            </button>
+            <button class="move-btn c-berry" data-move="dance">
+                <span class="emoji" aria-hidden="true">💃</span>
+                <span class="label">Winter Dance</span>
+            </button>
+            <button class="move-btn c-gold big" id="surprise-btn" data-move="surprise">
+                <span class="emoji" aria-hidden="true">🎁</span>
+                <span class="label">Surprise Me!</span>
+                <span class="hint" id="surprise-hint">A new surprise every time</span>
+            </button>
+        </section>
+
+        <footer class="footer">
+            <span id="count">0 moves so far</span>
+            <span aria-hidden="true">·</span>
+            <span>❄️ Stay warm! ❄️</span>
+        </footer>
+    </main>
+
+    <script src="/static/main.js"></script>
+</body>
+
+</html>
